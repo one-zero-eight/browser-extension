@@ -11,7 +11,7 @@ interface SearchResult {
   icon: string
 }
 
-const CATIX_URL = 'https://innohassle.ru/search'
+const CATIX_URL = 'https://innohassle.ru/catix'
 
 /** Every whitespace-separated word of the query must appear in the text. */
 function matches(text: string, query: string) {
@@ -43,7 +43,7 @@ export function Search({ children }: { children: ReactNode }) {
     href: `${CATIX_URL}?${new URLSearchParams({ q: trimmed })}`,
     icon: 'icon-[material-symbols--auto-awesome-outline-rounded]',
   }
-  const first = trimmed ? ask : undefined
+  const first = services[0] ?? courseResults[0] ?? (trimmed ? ask : undefined)
 
   return (
     <>
@@ -56,9 +56,9 @@ export function Search({ children }: { children: ReactNode }) {
         ? children
         : (
           <>
-            <ResultsSection title="Catix" results={[ask]} first={first} />
             <ResultsSection title="Services" results={services} first={first} />
             <ResultsSection title="Moodle courses" results={courseResults} first={first} />
+            <ResultsSection title="Catix" results={[ask]} first={first} />
           </>
           )}
     </>
