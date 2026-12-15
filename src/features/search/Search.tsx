@@ -11,6 +11,8 @@ interface SearchResult {
   icon: string
 }
 
+const CATIX_URL = 'https://innohassle.ru/search'
+
 /** Every whitespace-separated word of the query must appear in the text. */
 function matches(text: string, query: string) {
   const haystack = text.toLowerCase()
@@ -36,7 +38,12 @@ export function Search({ children }: { children: ReactNode }) {
         .filter(course => matches(course.fullname, trimmed))
         .map(course => ({ title: course.fullname, href: course.url, icon: 'icon-[material-symbols--school-outline-rounded]' }))
     : []
-  const first = services[0] ?? courseResults[0]
+  const ask: SearchResult = {
+    title: `Ask Catix: ${trimmed}`,
+    href: `${CATIX_URL}?${new URLSearchParams({ q: trimmed })}`,
+    icon: 'icon-[material-symbols--auto-awesome-outline-rounded]',
+  }
+  const first = trimmed ? ask : undefined
 
   return (
     <>
@@ -47,14 +54,13 @@ export function Search({ children }: { children: ReactNode }) {
       />
       {!trimmed
         ? children
-        : services.length === 0 && courseResults.length === 0
-          ? <div className="px-4 pt-4 text-sm text-base-content/50">Nothing found.</div>
-          : (
-            <>
-              <ResultsSection title="Services" results={services} first={first} />
-              <ResultsSection title="Moodle courses" results={courseResults} first={first} />
-            </>
-            )}
+        : (
+          <>
+            <ResultsSection title="Catix" results={[ask]} first={first} />
+            <ResultsSection title="Services" results={services} first={first} />
+            <ResultsSection title="Moodle courses" results={courseResults} first={first} />
+          </>
+          )}
     </>
   )
 }
